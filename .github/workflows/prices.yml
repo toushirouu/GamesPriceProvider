@@ -1,0 +1,31 @@
+name: Steam Prices
+
+on:
+  schedule:
+    - cron: "0 */8 * * *"
+
+  workflow_dispatch:
+
+jobs:
+  get-prices:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Get Steam prices
+        run: |
+          python src/main.py | tee output.md
+
+      - name: Add results to summary
+        run: |
+          cat output.md >> "$GITHUB_STEP_SUMMARY"
